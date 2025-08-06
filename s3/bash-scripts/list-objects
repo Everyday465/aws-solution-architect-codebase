@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+echo "== list object"
+
+# check if both arguements are given
+if [ -z "$1" ] || [ -z "$2" ]; then 
+    echo "There needs to be cred_profile & bucket_name"
+    exit 1
+fi
+
+CRED_PROFILE=$1
+BUCKET_NAME=$2
+
+
+aws s3api list-objects-v2 \
+ --profile $CRED_PROFILE \
+ --bucket $BUCKET_NAME
+
+

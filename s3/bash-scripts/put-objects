@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+echo "== put object"
+
+# check if both arguments are given
+if [ -z "$1" ] || [ -z "$2" ]; then 
+    echo "There needs to be cred_profile & bucket_name"
+    exit 1
+fi
+
+# check if filename prefix is given
+if [ -z "$3" ]; then 
+    echo "There needs to be filename_prefix"
+    exit 1
+fi
+
+CRED_PROFILE=$1
+BUCKET_NAME=$2
+FILENAME=$3
+
+OBJECT_KEY=$(basename "$FILENAME")
+
+aws s3api put-object \
+ --profile $CRED_PROFILE \
+ --bucket $BUCKET_NAME \
+ --key $OBJECT_KEY \
+ --body $FILENAME 
+
+

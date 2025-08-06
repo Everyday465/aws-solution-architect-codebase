@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+echo "== list newest bucket"
+
+# check if both arguements are given
+if [ -z "$1" ]; then 
+    echo "There needs to be cred_profile"
+    exit 1
+fi
+
+CRED_PROFILE=$1
+
+aws s3api list-buckets --profile $CRED_PROFILE | jq -r '.Buckets |sort_by(.CreationDate) | reverse | .[0] | .Name' 
+
+
+
+
+

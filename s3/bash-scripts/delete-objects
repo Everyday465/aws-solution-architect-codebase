@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+echo "== delete object"
+
+# exit immediately if any command returns a non-zero status
+set -e
+
+# check if both arguements are given
+if [ -z "$1" ] || [ -z "$2" ]; then 
+    echo "There needs to be cred_profile & bucket_name"
+    exit 1
+fi
+
+CRED_PROFILE=$1
+BUCKET_NAME=$2
+
+# create temporary file safely
+TMP_FILE=$(mktemp delete_objects_XXXX.json)
+
+aws s3api list-objects-v2 \
+ --profile $CRED_PROFILE \
+ --bucket $BUCKET_NAME \
+ --query Contents[].Key \
+ | jq -n '{Objects: [inputs | .[] | {Key: .}]}' > "$TMP_FILE"
+
+ # check if file is empty
+if [[ ! -s "$TMP_FILE" ]]; then
+  echo "No objects to delete."
+  rm "$TMP_FILE"
+  exit 0
+fi
+
+aws s3api delete-objects \
+ --profile $CRED_PROFILE \
+ --bucket $BUCKET_NAME \
+ --delete "file://$TMP_FILE"
+
+# cleanup
+rm "$TMP_FILE"
